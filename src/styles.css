@@ -13,6 +13,8 @@
   --sub: #2f80ed;
   --carry: #8e5bd8;
   --sub10: #0f8a7e;
+  --kuku: #c8620e;
+  --kuku-soft: #ffe9d6;
   --ok-fill: #1e8a52;
   --ng-fill: #d03535;
   --ok: #1e9a5a;
@@ -33,6 +35,7 @@
     --accent-text: #7fb2ff;
     --ok: #3fc47e;
     --ng: #ff6b6b;
+    --kuku-soft: #4a3220;
   }
 }
 

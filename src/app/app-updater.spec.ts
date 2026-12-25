@@ -35,6 +35,8 @@ async function setup(url = '/', enabled = true) {
       provideRouter([
         { path: '', component: Blank },
         { path: 'play/:levelId', component: Blank },
+        { path: 'kuku', component: Blank },
+        { path: 'kuku/play', component: Blank },
       ]),
       { provide: SwUpdate, useValue: sw },
       { provide: RELOAD, useValue: () => reloads++ },
@@ -68,6 +70,21 @@ describe('AppUpdater', () => {
     expect(reloads()).toBe(0);
 
     await router.navigateByUrl('/');
+    expect(reloads()).toBe(1);
+  });
+
+  it('九九の メニュー画面でも、新しい版が とどくと すぐに さいよみこみする', async () => {
+    const { sw, reloads } = await setup('/kuku?dan=3&order=down');
+    sw.versionUpdates.next(versionReady());
+    expect(reloads()).toBe(1);
+  });
+
+  it('九九を といている とちゅうでは まち、九九の メニューに もどったら さいよみこみする', async () => {
+    const { sw, router, reloads } = await setup('/kuku/play?dan=3&order=up');
+    sw.versionUpdates.next(versionReady());
+    expect(reloads()).toBe(0);
+
+    await router.navigateByUrl('/kuku?dan=3&order=up');
     expect(reloads()).toBe(1);
   });
 

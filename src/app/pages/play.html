@@ -1,8 +1,8 @@
-@if (level(); as lv) {
+@if (session(); as ss) {
   <main class="page play">
     <header class="bar">
-      <a class="back" routerLink="/" aria-label="やめて メニューへ もどる">‹ メニュー</a>
-      <p class="level-name">{{ lv.title }}</p>
+      <a class="back" [routerLink]="ss.backPath" [queryParams]="ss.backQuery" aria-label="やめて メニューへ もどる">‹ メニュー</a>
+      <p class="level-name">{{ ss.title }}</p>
       @if (!finished()) {
         <p class="progress" aria-live="polite">{{ index() + 1 }} / {{ problems().length }}</p>
       }
@@ -58,7 +58,7 @@
 
         <div class="actions row">
           <button type="button" class="btn primary" (click)="start()">もういちど</button>
-          <a class="btn" routerLink="/">メニューへ</a>
+          <a class="btn" [routerLink]="ss.backPath" [queryParams]="ss.backQuery">メニューへ</a>
         </div>
       </section>
     }

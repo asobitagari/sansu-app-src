@@ -8,9 +8,8 @@
   margin: 0;
   font-weight: 700;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 「かけざん 1・2・4・6・7・8のだん」のように長いときは折り返す */
+  line-height: 1.3;
 }
 .progress {
   margin: 0;

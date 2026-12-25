@@ -14,7 +14,7 @@ export const RELOAD = new InjectionToken<() => void>('RELOAD', {
 
 /**
  * 新しい版が届いたら自動で切り替える。
- * 問題を解いている途中では切り替えず、メニュー画面にいるとき（または戻ったとき）に再読み込みする。
+ * 問題を解いている途中では切り替えず、メニュー画面（九九のメニュー画面も）にいるとき（または戻ったとき）に再読み込みする。
  */
 @Injectable({ providedIn: 'root' })
 export class AppUpdater {
@@ -46,8 +46,10 @@ export class AppUpdater {
     });
   }
 
+  /** 再読み込みしてよい画面: メニュー画面と、九九のメニュー画面（選んだだんは URL に残る） */
   private reloadIfOnMenu(): void {
-    if (this.ready && this.router.url.split(/[?#]/)[0] === '/') {
+    const path = this.router.url.split(/[?#]/)[0];
+    if (this.ready && (path === '/' || path === '/kuku')) {
       this.reload();
     }
   }

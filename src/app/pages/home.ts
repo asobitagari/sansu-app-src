@@ -22,6 +22,13 @@ import { LEVELS } from '../math/problems';
             </span>
           </a>
         }
+        <a class="menu-btn kuku" routerLink="/kuku">
+          <span class="menu-num" aria-hidden="true">{{ levels.length + 1 }}</span>
+          <span class="menu-text">
+            <span class="menu-title">かけざん（九九）</span>
+            <span class="menu-example">れい: 3 × 4</span>
+          </span>
+        </a>
       </nav>
     </main>
   `,
@@ -87,6 +94,7 @@ import { LEVELS } from '../math/problems';
     .sub { background: var(--sub); }
     .carry { background: var(--carry); }
     .sub10 { background: var(--sub10); }
+    .kuku { background: var(--kuku); }
   `,
 })
 export class Home {

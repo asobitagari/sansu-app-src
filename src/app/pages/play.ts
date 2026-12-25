@@ -1,8 +1,26 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { OP_LABEL, Problem, findLevel, makeRound } from '../math/problems';
+import {
+  OP_LABEL,
+  Problem,
+  findLevel,
+  kukuQuery,
+  kukuTitle,
+  makeKukuRound,
+  makeRound,
+  parseDans,
+  parseKuku,
+} from '../math/problems';
 
 const ROUND_SIZE = 10;
+
+/** 出題の設定: 見出し・1 回分の作り方・戻り先 */
+interface Session {
+  title: string;
+  make: () => Problem[];
+  backPath: string;
+  backQuery: Record<string, string> | null;
+}
 
 @Component({
   selector: 'app-play',
@@ -11,12 +29,28 @@ const ROUND_SIZE = 10;
   styleUrl: './play.css',
 })
 export class Play implements OnInit {
-  readonly levelId = input.required<string>();
+  /** /play/:levelId のとき */
+  readonly levelId = input<string>();
+  /** /kuku/play?dan=…&order=… のとき */
+  readonly dan = input<string>();
+  readonly order = input<string>();
 
   private readonly router = inject(Router);
 
   protected readonly opLabel = OP_LABEL;
-  protected readonly level = computed(() => findLevel(this.levelId()));
+
+  /** 今の URL から決まる出題の設定。作れないときは undefined */
+  protected readonly session = computed<Session | undefined>(() => {
+    const id = this.levelId();
+    if (id !== undefined) {
+      const level = findLevel(id);
+      if (!level) return undefined;
+      return { title: level.title, make: () => makeRound(level, ROUND_SIZE), backPath: '/', backQuery: null };
+    }
+    const kuku = parseKuku(this.dan(), this.order());
+    if (!kuku) return undefined;
+    return { title: kukuTitle(kuku), make: () => makeKukuRound(kuku), backPath: '/kuku', backQuery: kukuQuery(kuku) };
+  });
 
   protected readonly problems = signal<Problem[]>([]);
   protected readonly index = signal(0);
@@ -38,15 +72,21 @@ export class Play implements OnInit {
   });
 
   ngOnInit(): void {
-    if (!this.level()) {
-      this.router.navigateByUrl('/');
+    if (!this.session()) {
+      if (this.levelId() !== undefined) {
+        this.router.navigateByUrl('/');
+      } else {
+        // 九九の URL が正しくないときは九九のメニューへ。だんが正しければ、選んだ状態で戻す
+        const dans = parseDans(this.dan());
+        this.router.navigate(['/kuku'], { queryParams: dans ? { dan: dans.join(',') } : {}, replaceUrl: true });
+      }
       return;
     }
     this.start();
   }
 
   protected start(): void {
-    this.problems.set(makeRound(this.level()!, ROUND_SIZE));
+    this.problems.set(this.session()!.make());
     this.index.set(0);
     this.revealed.set(false);
     this.marks.set([]);
